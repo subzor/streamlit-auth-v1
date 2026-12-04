@@ -9,18 +9,16 @@ def check_valid_name(name_sign_up: str) -> bool:
     """
     Checks if the user entered a valid name while creating the account.
     """
-    name_regex = (r'^[A-Za-z_][A-Za-z0-9_]*')
+    name_regex = r'[A-Za-z_][A-Za-z0-9_]*'
 
-    if re.search(name_regex, name_sign_up):
-        return True
-    return False
+    return bool(name_sign_up) and re.fullmatch(name_regex, name_sign_up) is not None
 
 
 def check_valid_email(email_sign_up: str) -> bool:
     """
     Checks if the user entered a valid email while creating the account.
     """
-    regex = re.compile(r'([A-Za-z0-9]+[.-_])*[A-Za-z0-9]+@[A-Za-z0-9-]+(\.[A-Z|a-z]{2,})+')
+    regex = re.compile(r'([A-Za-z0-9]+[._-])*[A-Za-z0-9]+@[A-Za-z0-9-]+(\.[A-Za-z]{2,})+')
 
     if re.fullmatch(regex, email_sign_up):
         return True
@@ -31,16 +29,7 @@ def non_empty_str_check(username_sign_up: str) -> bool:
     """
     Checks for non-empty strings.
     """
-    empty_count = 0
-    for i in username_sign_up:
-        if i == ' ':
-            empty_count = empty_count + 1
-            if empty_count == len(username_sign_up):
-                return False
-
-    if not username_sign_up:
-        return False
-    return True
+    return isinstance(username_sign_up, str) and bool(username_sign_up.strip())
 
 def generate_random_passwd() -> str:
     """
@@ -64,7 +53,7 @@ def validate_password(password):
     has_symbol = False
 
     # A string containing all the valid symbol characters
-    symbols = "!\"#$%&'()*+,-./:;<=>?@[\]^_`{|}~"
+    symbols = r"!\"#$%&'()*+,-./:;<=>?@[\]^_`{|}~"
 
     # The loop body will run for each character in the password, with the
     # variable character set to the next character in the string each time.
@@ -115,3 +104,9 @@ def is_secrets_toml_file_exists() -> bool:
 
 
 
+
+
+def env_db_config_present() -> bool:
+    """True when all POSTGRESQL_* environment variables are set."""
+    return all(os.getenv(k) for k in ("POSTGRESQL_HOST", "POSTGRESQL_PORT", "POSTGRESQL_DBNAME",
+                                      "POSTGRESQL_USERNAME", "POSTGRESQL_PASSWORD"))

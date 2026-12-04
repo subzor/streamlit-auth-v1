@@ -4,3 +4,14 @@
 __pycache__/
 .venv/
 users.db
+.streamlit/app_secret.key
+
+# secrets / local config - never commit
+.env
+.streamlit/secrets.toml
+.devcontainer/secrets.toml
+.mcp.json
+.claude/
+.idea/
+.pytest_cache/
+*.key
