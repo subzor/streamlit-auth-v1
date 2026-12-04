@@ -11,10 +11,11 @@ _component_func = components.declare_component("CookieManager.sync_cookies", pat
 
 
 class CookieManager(MutableMapping[str, str]):
-    def __init__(self, *, path: str = None, prefix=""):
+    def __init__(self, *, path: str = None, prefix="", key_prefix=""):
         self._queue = st.session_state.setdefault('CookieManager.queue', {})
         self._prefix = prefix
-        raw_cookie = self._run_component(save_only=False, key="CookieManager.sync_cookies")
+        self._key_prefix = key_prefix
+        raw_cookie = self._run_component(save_only=False, key=key_prefix + "CookieManager.sync_cookies")
         if raw_cookie is None:
             self._cookies = None
         else:
@@ -28,7 +29,7 @@ class CookieManager(MutableMapping[str, str]):
 
     def save(self):
         if self._queue:
-            self._run_component(save_only=True, key="CookieManager.sync_cookies.save")
+            self._run_component(save_only=True, key=self._key_prefix + "CookieManager.sync_cookies.save")
 
     def _run_component(self, save_only: bool, key: str):
         queue = {
@@ -57,7 +58,7 @@ class CookieManager(MutableMapping[str, str]):
         return len(self._get_cookies())
 
     def __setitem__(self, key: str, value: str) -> None:
-        if self._cookies.get(key) != value:
+        if self._cookies.get(self._prefix + key) != value:
             self._queue[key] = dict(
                 value=value,
                 expires_at=self._default_expiry.isoformat(),
@@ -65,7 +66,7 @@ class CookieManager(MutableMapping[str, str]):
             )
 
     def __delitem__(self, key: str) -> None:
-        if key in self._cookies:
+        if (self._prefix + key) in self._cookies:
             self._queue[key] = dict(value=None, path=self._path)
 
     def _get_cookies(self) -> Mapping[str, str]:

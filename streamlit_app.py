@@ -7,7 +7,7 @@ from navigation import make_sidebar
 from frontend.widgets import LoginPage, SecretsPage
 from dotenv import load_dotenv
 
-from src.utils import is_secrets_toml_file_exists
+from src.utils import is_secrets_toml_file_exists, env_db_config_present
 
 load_dotenv()
 
@@ -29,13 +29,9 @@ def main():
 
             make_sidebar()
 
-if is_secrets_toml_file_exists():
+
+if is_secrets_toml_file_exists() or env_db_config_present():
     main()
 else:
     secrets_page = SecretsPage().secrets_widget()
     st.write("streamlit app is not configured properly")
-
-
-
-
-
